@@ -59,7 +59,6 @@ function equipeHtml(porTecnico) {
 function agendaHtml() {
   const u = est.usuario;
   const v = est.visao || { hoje: [], atrasados: [], proximos: [] };
-  const pend = v.hoje.filter((i) => !i.finalizado).length;
   let faixa = "";
   if (est.situacao === "erro") faixa = `<div class="faixa erro">Sem conexão: ${esc(est.mensagem)}. Tentando de novo…</div>`;
   else if (u.papel !== "tecnico" && u.papel !== "admin")
@@ -78,11 +77,6 @@ function agendaHtml() {
         <button class="x" data-acao="fechar-agenda" title="Fechar">×</button>
       </div>
       ${faixa}
-      <div class="numeros">
-        <div><strong>${pend}</strong><span>pendentes hoje</span></div>
-        <div class="${v.atrasados.length ? "alerta" : ""}"><strong>${v.atrasados.length}</strong><span>atrasados</span></div>
-        <div><strong>${v.proximos.length}</strong><span>próximos</span></div>
-      </div>
       <div class="lista" id="lista">
         ${geral ? `<div class="secao">Por técnico</div>${equipeHtml(est.geral.porTecnico)}` : ""}
         ${secao("Hoje", v.hoje, false, "Nada agendado para hoje.")}
