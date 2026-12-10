@@ -1,0 +1,57 @@
+{
+  "name": "agente-suporte",
+  "productName": "Agente Suporte",
+  "version": "1.0.0",
+  "description": "Avisos do Gestão Suporte na bandeja do Windows (procedimentos, SPED e atualizações)",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "demo": "node scripts/demo.cjs",
+    "testar": "node scripts/testar-avisos.cjs",
+    "icone": "node scripts/gerar-icone.cjs",
+    "empacotar": "electron-builder --win nsis --publish never",
+    "lancar": "npm version patch && git push --follow-tags"
+  },
+  "devDependencies": {
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "br.com.acesse.agente-suporte",
+    "productName": "Agente Suporte",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app-config.json",
+      "src/**",
+      "ui/**"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "msneri",
+        "repo": "agente-suporte",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "ui/icone.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Agente Suporte",
+      "runAfterFinish": true
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

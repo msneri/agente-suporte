@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Agente Suporte</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="vLogin" class="visao" hidden>
+    <div class="login">
+      <img src="icone.png" alt="" class="login-icone">
+      <h1>Agente Suporte</h1>
+      <p class="sub">Entre com o mesmo e-mail e senha do Gestão Suporte.</p>
+      <form id="formLogin" autocomplete="on">
+        <label>E-mail<input id="email" type="email" required autocomplete="username"></label>
+        <label>Senha<input id="senha" type="password" required autocomplete="current-password"></label>
+        <p id="erroLogin" class="erro" hidden></p>
+        <button type="submit" id="btEntrar" class="primario">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Configurações -->
+  <section id="vConfig" class="visao" hidden>
+    <header class="topo">
+      <div><h1>Configurações</h1><p class="sub" id="cfgUsuario"></p></div>
+    </header>
+    <form id="formConfig" class="config">
+      <label>Avisar quantos minutos antes do horário
+        <input id="cAntecedencia" type="number" min="0" max="240" step="5"></label>
+      <label>Resumo do dia a partir de (vazio = não mostrar)
+        <input id="cHoraResumo" type="time"></label>
+      <label id="lEscopo">Mostrar registros de
+        <select id="cEscopo">
+          <option value="auto">Automático (meus, se eu estiver vinculado a um técnico)</option>
+          <option value="meus">Somente os meus</option>
+          <option value="todos">Todos os técnicos</option>
+        </select></label>
+      <label>Verificar a cada (segundos)
+        <input id="cIntervalo" type="number" min="20" max="3600" step="10"></label>
+      <label class="chk"><input id="cNovos" type="checkbox"> Avisar quando um registro for atribuído a mim</label>
+      <label class="chk"><input id="cReagendados" type="checkbox"> Avisar quando um registro for reagendado</label>
+      <label class="chk"><input id="cSom" type="checkbox"> Tocar som nos avisos</label>
+      <label class="chk"><input id="cWindows" type="checkbox"> Iniciar junto com o Windows</label>
+      <label>Endereço do Gestão Suporte (opcional, para abrir pelo agente)
+        <input id="cSistema" type="url" placeholder="https://..."></label>
+      <div class="acoes">
+        <button type="button" id="btSair" class="perigo">Sair da conta</button>
+        <span>
+          <button type="button" id="btVoltar" class="secundario">Fechar</button>
+          <button type="submit" class="primario">Salvar</button>
+        </span>
+      </div>
+    </form>
+  </section>
+<script src="principal.js"></script>
+</body>
+</html>

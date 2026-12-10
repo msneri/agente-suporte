@@ -1,0 +1,42 @@
+# Gera o instalador e publica uma release no GitHub a cada tag de versão (v1.0.1, v1.2.0...).
+# Os agentes instalados encontram a release e perguntam ao técnico se querem atualizar.
+name: Publicar versão
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # criar a release e enviar o instalador
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Conferir versão da tag com o package.json
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "A tag v$TAG não bate com a versão $PKG do package.json. Use 'npm run lancar'."
+            exit 1
+          fi
+
+      - name: Testes dos avisos
+        run: npm run testar
+
+      - name: Empacotar e publicar
+        run: npx electron-builder --win nsis --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
