@@ -36,7 +36,18 @@ jobs:
       - name: Testes dos avisos
         run: npm run testar
 
-      - name: Empacotar e publicar
-        run: npx electron-builder --win nsis --publish always
+      - name: Empacotar
+        run: npx electron-builder --win nsis --publish never
+
+      # Publica numa única release (o envio paralelo do electron-builder às vezes criava duas).
+      # Se já houver release(s) desta tag (tag reenviada), apaga antes para não duplicar.
+      - name: Publicar release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for id in $(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq ".[] | select(.tag_name == \"${GITHUB_REF_NAME}\") | .id"); do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id"
+          done
+          gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME#v}" --notes "Versão ${GITHUB_REF_NAME#v} do Agente Suporte." --latest \
+            dist/*.exe dist/*.exe.blockmap dist/latest.yml

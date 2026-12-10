@@ -43,6 +43,7 @@
       "icon": "ui/icone.png"
     },
     "nsis": {
+      "artifactName": "Agente-Suporte-Setup-${version}.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
