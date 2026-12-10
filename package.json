@@ -1,7 +1,7 @@
 {
   "name": "agente-suporte",
   "productName": "Agente Suporte",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Avisos do Gestão Suporte na bandeja do Windows (procedimentos, SPED e atualizações)",
   "private": true,
   "main": "main.cjs",
