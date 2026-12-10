@@ -123,6 +123,15 @@ function avisoHtml({ uid, a, nova }) {
     </div>`;
 }
 
+// ⟳ verifica se há versão nova; destacado quando já existe uma esperando ("Depois").
+function botaoAtualizacao() {
+  const at = (est && est.atualizacao) || {};
+  if (at.baixando) return `<span class="atualiz ativo girando" title="Baixando a versão ${esc(at.disponivel || "")}…">⟳</span>`;
+  if (at.disponivel)
+    return `<span class="atualiz ativo" data-acao="atualizacao" title="Versão ${esc(at.disponivel)} disponível (você está na ${esc(at.versao)}). Clique para atualizar.">⟳ Nova versão</span>`;
+  return `<span class="engr atualiz ${at.verificando ? "girando" : ""}" data-acao="atualizacao" title="Verificar atualizações (versão ${esc(at.versao || "")})">⟳</span>`;
+}
+
 function pilulaHtml() {
   let dot = "off", txt = "Suporte · clique para entrar", badges = "";
   if (est && est.usuario) {
@@ -139,6 +148,7 @@ function pilulaHtml() {
     <div class="pilula" id="pilula" title="Clique para mostrar/ocultar a agenda · botão direito: opções">
       <span class="dot ${dot}"></span><span class="txt">${txt}</span>${badges}
       ${fila.length ? `<span class="badge" title="Avisos esperando">+${fila.length}</span>` : ""}
+      ${botaoAtualizacao()}
       <span class="engr" data-acao="conta" title="Configurações">⚙</span>
       <span class="engr" data-acao="minimizar" title="Minimizar para a bandeja (perto do relógio)">–</span>
     </div>`;
@@ -204,6 +214,7 @@ raiz.addEventListener("click", (e) => {
   const acao = alvo && alvo.dataset.acao;
   if (acao === "minimizar") return ponte.minimizar();
   if (acao === "conta") return ponte.abrirConta();
+  if (acao === "atualizacao") return ponte.verificarAtualizacao();
   if (acao === "verificar") return ponte.verificar();
   if (acao === "sistema") return ponte.abrirSistema();
   if (acao === "fechar-agenda") { aberto = false; return desenhar(); }

@@ -66,14 +66,20 @@
   .barra { height: 3px; background: #14b8a6; transform-origin: left; }
 
   .pilula { display: flex; align-items: center; gap: 7px; background: #1f2937; color: #e5e7eb; padding: 8px 12px; border-radius: 999px;
-            font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; border: 1px solid #374151; max-width: 100%; }
+            font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.35); cursor: pointer; border: 1px solid #374151; max-width: calc(100% - 4px); box-sizing: border-box; }
   .pilula:hover { background: #273449; }
-  .pilula .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pilula .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .pilula > :not(.txt) { flex: none; white-space: nowrap; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; flex: none; }
   .dot.on { background: #22c55e; } .dot.off { background: #6b7280; }
   .badge { background: #0d9488; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 700; }
   .badge.atr { background: #ea580c; }
   .engr { opacity: .7; padding: 0 2px; } .engr:hover { opacity: 1; }
+  .atualiz { display: inline-block; white-space: nowrap; }
+  .atualiz.ativo { background: #2563eb; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 700; }
+  .atualiz.ativo:hover { background: #1d4ed8; }
+  .girando { animation: gira 1s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg) } }
 </style>
 </head>
 <body>

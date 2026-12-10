@@ -96,7 +96,10 @@ let pilulaPronta = false;
 let avisosPendentes = []; // chegaram antes da pílula carregar
 
 function estadoPublico() {
-  return { ...ultimo, usuario, config: { ...config, anonKey: undefined }, demo: DEMO, oculto };
+  return {
+    ...ultimo, usuario, config: { ...config, anonKey: undefined }, demo: DEMO, oculto,
+    atualizacao: { versao: app.getVersion(), disponivel: versaoDisponivel, baixando: atualizacaoBaixando, verificando: verificandoAtualizacao },
+  };
 }
 function enviarEstado() {
   const dados = estadoPublico();
@@ -265,6 +268,8 @@ const INTERVALO_ATUALIZACAO_MS = 4 * 60 * 60 * 1000;
 let atualizador = null;
 let perguntandoAtualizacao = false;
 let atualizacaoBaixando = false;
+let verificandoAtualizacao = false;
+let versaoDisponivel = DEMO ? process.env.SUPORTE_DEMO_VERSAO || null : null; // versão nova encontrada (o técnico pode ter escolhido "Depois")
 
 function iniciarAtualizador() {
   if (!app.isPackaged || TESTE) return; // em desenvolvimento não há o que atualizar
@@ -277,7 +282,15 @@ function iniciarAtualizador() {
   atualizador.autoDownload = false;
   atualizador.autoInstallOnAppQuit = false;
 
-  atualizador.on("update-available", (info) => perguntarAtualizacao(info));
+  atualizador.on("update-available", (info) => {
+    versaoDisponivel = info.version;
+    enviarEstado();
+    perguntarAtualizacao(info);
+  });
+  atualizador.on("update-not-available", () => {
+    versaoDisponivel = null;
+    enviarEstado();
+  });
   atualizador.on("update-downloaded", () => {
     saindo = true;
     atualizador.quitAndInstall(true, true); // instala sem assistente e abre o agente de novo
@@ -286,6 +299,7 @@ function iniciarAtualizador() {
     console.error("[atualização]", e && e.message);
     if (atualizacaoBaixando) {
       atualizacaoBaixando = false;
+      enviarEstado();
       tray && tray.displayBalloon({ iconType: "error", title: "Agente Suporte", content: "Não foi possível baixar a atualização. Tentarei de novo mais tarde." });
     }
   });
@@ -299,7 +313,9 @@ async function verificarAtualizacao(manual) {
     if (manual) dialog.showMessageBox({ type: "info", title: "Agente Suporte", message: "A atualização automática só funciona no agente instalado." });
     return;
   }
-  if (perguntandoAtualizacao || atualizacaoBaixando) return;
+  if (perguntandoAtualizacao || atualizacaoBaixando || verificandoAtualizacao) return;
+  verificandoAtualizacao = true;
+  enviarEstado();
   try {
     const r = await atualizador.checkForUpdates();
     const temNova = r && r.isUpdateAvailable !== false && r.updateInfo && r.updateInfo.version !== app.getVersion();
@@ -308,6 +324,9 @@ async function verificarAtualizacao(manual) {
     }
   } catch (e) {
     if (manual) dialog.showMessageBox({ type: "warning", title: "Agente Suporte", message: "Não foi possível verificar atualizações.", detail: e.message });
+  } finally {
+    verificandoAtualizacao = false;
+    enviarEstado();
   }
 }
 
@@ -327,6 +346,7 @@ async function perguntarAtualizacao(info) {
     });
     if (response !== 0) return; // pergunta de novo na próxima verificação
     atualizacaoBaixando = true;
+    enviarEstado();
     tray && tray.displayBalloon({ iconType: "info", title: "Agente Suporte", content: `Baixando a versão ${info.version}… O agente reinicia sozinho ao terminar.` });
     await atualizador.downloadUpdate();
   } catch (e) {
@@ -493,6 +513,7 @@ ipcMain.on("overlay:mouse", (_e, sobre) => {
 ipcMain.on("overlay:minimizar", minimizar);
 ipcMain.on("overlay:menu", () => montarMenu().popup({ window: janela }));
 ipcMain.on("overlay:conta", abrirConta);
+ipcMain.on("overlay:atualizacao", () => verificarAtualizacao(true));
 
 function aplicarInicioComWindows() {
   if (!app.isPackaged || TESTE) return;

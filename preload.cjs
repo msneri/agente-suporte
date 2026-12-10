@@ -18,4 +18,5 @@ contextBridge.exposeInMainWorld("api", {
   minimizar: () => ipcRenderer.send("overlay:minimizar"),
   menu: () => ipcRenderer.send("overlay:menu"),
   abrirConta: () => ipcRenderer.send("overlay:conta"),
+  verificarAtualizacao: () => ipcRenderer.send("overlay:atualizacao"),
 });

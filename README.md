@@ -51,7 +51,7 @@ O instalador é por usuário, não pede administrador e cria um atalho na área 
 
 ## Atualização automática
 
-Os agentes instalados procuram versão nova nas Releases do GitHub ao abrir e a cada 4 horas (e pelo menu: "Verificar atualizações").
+Os agentes instalados procuram versão nova nas Releases do GitHub ao abrir e a cada 4 horas (e na hora, pelo botão ⟳ da pílula ou pelo menu "Verificar atualizações"; se o técnico escolheu "Depois", o botão fica azul como "Nova versão").
 Se acharem, perguntam ao técnico; se ele aceitar, baixam, instalam sem assistente e reabrem o agente. Se ele escolher "Depois", a pergunta volta na próxima verificação.
 
 Para lançar uma versão:
