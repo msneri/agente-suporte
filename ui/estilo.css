@@ -11,23 +11,7 @@
   --proc: #2563eb;
   --sped: #7c3aed;
   --atu: #0d9488;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #121818;
-    --cartao: #1b2323;
-    --texto: #e6eeee;
-    --suave: #93a5a5;
-    --borda: #2c3838;
-    --acento: #2dd4bf;
-    --acento-escuro: #14b8a6;
-    --alerta: #fb923c;
-    --erro: #f87171;
-    --proc: #60a5fa;
-    --sped: #a78bfa;
-    --atu: #2dd4bf;
-  }
+  color-scheme: light; /* sempre claro, igual à pílula */
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
