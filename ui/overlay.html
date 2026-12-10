@@ -52,6 +52,17 @@
   .tag.proc { background: #1e3a8a; color: #bfdbfe; } .tag.sped { background: #4c1d95; color: #ddd6fe; } .tag.atu { background: #134e4a; color: #99f6e4; }
   .rodape { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #9ca3af; padding: 0 12px 8px; }
   .rodape a { color: #5eead4; cursor: pointer; margin-left: 10px; } .rodape a:hover { text-decoration: underline; }
+  .equipe { margin: 4px 0 2px; }
+  .eq { display: grid; grid-template-columns: 1fr 52px 44px 40px; gap: 6px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid #1f2937;
+        font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .eq:last-child { border-bottom: 0; }
+  .eq > span:not(.nome) { text-align: right; font-weight: 600; }
+  .eq .nome { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eq small { font-size: 10px; font-weight: 400; color: #86efac; margin-left: 3px; }
+  .eq .alerta { color: #fb923c; } .eq .zero { color: #4b5563; }
+  .eq.cab-eq { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #9ca3af; padding-top: 2px; }
+  .eq.cab-eq > span { font-weight: 400; }
+  .corpo-aviso .equipe { margin-top: 6px; }
   .barra { height: 3px; background: #14b8a6; transform-origin: left; }
 
   .pilula { display: flex; align-items: center; gap: 7px; background: #1f2937; color: #e5e7eb; padding: 8px 12px; border-radius: 999px;

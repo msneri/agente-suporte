@@ -40,8 +40,13 @@ function clienteDemo() {
     async renovar() {},
     async sair() { this.sessao = null; },
     async select(tabela) {
-      if (tabela === "perfis") return [{ nome: "Técnico Demo", email: "demo@exemplo", papel: "tecnico", ativo: true }];
-      if (tabela === "tecnicos") return [{ nome: "Técnico Demo", email: "demo@exemplo" }, { nome: "Outro Técnico", email: "" }];
+      // SUPORTE_DEMO_PAPEL=admin: entra como administrador sem registros próprios (visão geral da equipe)
+      if (tabela === "perfis") {
+        return process.env.SUPORTE_DEMO_PAPEL === "admin"
+          ? [{ nome: "Admin Demo", email: "demo@exemplo", papel: "admin", ativo: true }]
+          : [{ nome: "Técnico Demo", email: "demo@exemplo", papel: "tecnico", ativo: true }];
+      }
+      if (tabela === "tecnicos") return [{ nome: "Técnico Demo", email: process.env.SUPORTE_DEMO_PAPEL === "admin" ? "" : "demo@exemplo" }, { nome: "Outro Técnico", email: "" }];
       if (tabela === "procedimentos") consultas++;
       const linhas = JSON.parse(JSON.stringify(base[tabela] || []));
       if (tabela === "procedimentos" && consultas >= 2) {

@@ -30,7 +30,7 @@ Finalizado = procedimento *Concluído/Cancelado*, SPED *Corrigido/Entregue*, atu
 
 O técnico entra com o **mesmo e-mail e senha do Gestão Suporte**. A sessão fica salva e criptografada pelo Windows (safeStorage), então ele não precisa entrar de novo.
 - **Técnico** vê só os registros do técnico vinculado ao seu usuário (vínculo por e-mail em Usuários → Técnico vinculado; senão, pelo nome do perfil). A RLS do Supabase já garante isso.
-- **Admin**: na configuração, escolhe entre "Somente os meus", "Todos os técnicos" ou "Automático" (meus, se estiver vinculado a um técnico).
+- **Admin**: na configuração, escolhe entre "Somente os meus", "Visão geral da equipe" ou "Automático" (os meus; se não tiver nenhum registro, visão geral). A visão geral mostra os totais e um quadro por técnico (pendentes hoje, atrasados, próximos), e o resumo do dia vira o resumo da equipe. Nela não há lembretes de horário, que são de cada técnico.
 - **Consulta/Qualidade** não têm acesso a procedimentos, SPED e atualizações, então não recebem avisos.
 - Um usuário inativado no Gestão Suporte é desconectado na próxima consulta.
 

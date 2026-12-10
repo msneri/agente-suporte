@@ -418,22 +418,29 @@ async function ciclo() {
     let itens = av.montarItens({ procedimentos, sped, atualizacoes });
 
     // Mesmo critério do Gestão Suporte: técnico vê só o dele; admin escolhe.
+    // Admin no automático: os dele, se tiver algum; senão, visão geral da equipe.
     let escopo = "meus";
     if (usuario.papel === "admin") {
-      escopo = config.escopo === "auto" ? (usuario.vinculadoPorEmail ? "meus" : "todos") : config.escopo;
+      if (config.escopo === "auto") escopo = av.filtrarPorTecnico(itens, usuario.tecnico).length ? "meus" : "todos";
+      else escopo = config.escopo === "todos" ? "todos" : "meus";
     }
     if (escopo === "meus") itens = av.filtrarPorTecnico(itens, usuario.tecnico);
+    const geral = escopo === "todos";
 
     const arq = arqEstado(usuario.id);
     const agora = new Date();
-    const { avisos, estado } = av.calcularAvisos(itens, lerJson(arq, {}), agora, config);
-    gravarJson(arq, estado);
-    if (escopo === "todos") for (const a of avisos) if (a.item) a.mostrarTecnico = true;
+    let salvo = lerJson(arq, {});
+    // Trocou de escopo (meus ↔ todos): só memoriza de novo, para não avisar tudo como "novo".
+    if (salvo.escopo && salvo.escopo !== escopo) salvo = { resumoDia: salvo.resumoDia, lembretes: salvo.lembretes };
+    const { avisos, estado } = av.calcularAvisos(itens, salvo, agora, { ...config, geral });
+    gravarJson(arq, { ...estado, escopo });
+    if (geral) for (const a of avisos) if (a.item) a.mostrarTecnico = true;
 
     ultimo = {
       situacao: "ok",
       mensagem: "",
       visao: av.visaoDoDia(itens, agora),
+      geral: geral ? av.visaoGeral(itens, agora) : null,
       atualizadoEm: agora.toISOString(),
       escopo,
       totalItens: itens.length,

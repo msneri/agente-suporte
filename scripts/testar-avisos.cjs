@@ -108,4 +108,24 @@ caso("visão do dia: hoje, atrasados e próximos", () => {
   assert.deepEqual([v.hoje.length, v.atrasados.length, v.proximos.length], [1, 1, 1]);
 });
 
+caso("visão geral: totais e quadro por técnico (atrasados primeiro)", () => {
+  const g = av.visaoGeral(itensDe([
+    proc(1, { tecnico: "Ana" }), proc(2, { tecnico: "Ana", status: "Concluído" }),
+    proc(3, { tecnico: "Bruno", data_agendamento: "08/12/2026" }), proc(4, { tecnico: "bruno", data_agendamento: "12/12/2026" }),
+    proc(5, { tecnico: "", data_agendamento: "15/12/2026" }), proc(6, { tecnico: "Caio", data_agendamento: "01/12/2026", status: "Cancelado" }),
+  ]), agora);
+  assert.deepEqual(g.porTecnico.map((x) => x.tecnico), ["Bruno", "Ana", "Sem técnico"]);
+  assert.deepEqual(g.porTecnico[0], { tecnico: "Bruno", hoje: 0, feitosHoje: 0, atrasados: 1, proximos: 1 });
+  assert.deepEqual(g.totais, { hoje: 1, feitosHoje: 1, atrasados: 1, proximos: 2, tecnicos: 3 });
+});
+
+caso("visão geral: sem lembretes e resumo da equipe", () => {
+  const r = av.calcularAvisos(itensDe([proc(1, { tecnico: "Ana" }), proc(2, { tecnico: "Bruno", data_agendamento: "09/12/2026" })]),
+    {}, agora, { ...cfg, geral: true });
+  assert.deepEqual(r.avisos.map((a) => a.tipo), ["resumo"]);
+  assert.equal(r.avisos[0].titulo, "Visão geral da equipe");
+  assert.equal(r.avisos[0].texto, "1 pendente hoje · 1 atrasado · 2 técnicos");
+  assert.equal(r.avisos[0].porTecnico.length, 2);
+});
+
 console.log(`\n${ok} caso(s) ok`);

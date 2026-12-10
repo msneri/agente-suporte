@@ -115,11 +115,40 @@ function visaoDoDia(itens, agora) {
   };
 }
 
+// Visão geral da equipe (administrador sem registros próprios): totais e quadro por técnico.
+const SEM_TECNICO = "Sem técnico";
+function visaoGeral(itens, agora) {
+  const hoje = chaveDoDia(agora);
+  const grupos = new Map();
+  for (const i of itens) {
+    const nome = String(i.tecnico || "").trim() || SEM_TECNICO;
+    const k = normalizar(nome);
+    if (!grupos.has(k)) grupos.set(k, { tecnico: nome, hoje: 0, feitosHoje: 0, atrasados: 0, proximos: 0 });
+    const g = grupos.get(k);
+    if (i.data === hoje) i.finalizado ? g.feitosHoje++ : g.hoje++;
+    else if (!i.finalizado && i.data && i.data < hoje) g.atrasados++;
+    else if (!i.finalizado && i.data > hoje) g.proximos++;
+  }
+  const porTecnico = [...grupos.values()]
+    .filter((g) => g.hoje || g.feitosHoje || g.atrasados || g.proximos)
+    .sort((a, b) => b.atrasados - a.atrasados || b.hoje - a.hoje || a.tecnico.localeCompare(b.tecnico, "pt-BR"));
+  const soma = (c) => porTecnico.reduce((t, g) => t + g[c], 0);
+  return {
+    porTecnico,
+    totais: { hoje: soma("hoje"), feitosHoje: soma("feitosHoje"), atrasados: soma("atrasados"), proximos: soma("proximos"), tecnicos: porTecnico.length },
+  };
+}
+
+function plural(n, um, varios) {
+  return `${n} ${n === 1 ? um : varios}`;
+}
+
 /**
  * @param itens   itens já filtrados (do técnico ou todos)
  * @param estado  { iniciado, assinaturas: {chave: sig}, lembretes: {k: dia}, resumoDia }
  * @param agora   Date
- * @param cfg     { antecedenciaMin, horaResumo: "HH:MM" | "", avisarNovos, avisarReagendados }
+ * @param cfg     { antecedenciaMin, horaResumo: "HH:MM" | "", avisarNovos, avisarReagendados,
+ *                  geral: true = visão geral do administrador (sem lembretes; resumo da equipe) }
  */
 function calcularAvisos(itens, estado, agora, cfg) {
   const est = {
@@ -156,7 +185,8 @@ function calcularAvisos(itens, estado, agora, cfg) {
   for (const k of Object.keys(est.assinaturas)) if (!presentes.has(k)) delete est.assinaturas[k];
 
   // 2) Lembrete antes do horário (só hoje, com horário, até 10 min depois de começar).
-  for (const i of itens) {
+  // Na visão geral não há lembretes: o horário é do técnico, não do administrador.
+  for (const i of cfg.geral ? [] : itens) {
     if (i.finalizado || i.data !== hoje || !i.horario) continue;
     const falta = minutosDoDia(i.horario) - agoraMin;
     const k = i.chave + "@" + i.data + " " + i.horario;
@@ -179,20 +209,39 @@ function calcularAvisos(itens, estado, agora, cfg) {
   const horaResumo = horarioNormal(cfg.horaResumo);
   if (horaResumo && est.resumoDia !== hoje && agoraMin >= minutosDoDia(horaResumo)) {
     est.resumoDia = hoje;
-    const v = visaoDoDia(itens, agora);
-    const pendHoje = v.hoje.filter((i) => !i.finalizado);
-    if (pendHoje.length || v.atrasados.length) {
-      avisos.push({
-        tipo: "resumo",
-        titulo: "Seu dia",
-        texto: [
-          `${pendHoje.length} ${pendHoje.length === 1 ? "pendente" : "pendentes"} hoje`,
-          v.atrasados.length ? `${v.atrasados.length} ${v.atrasados.length === 1 ? "atrasado" : "atrasados"}` : "",
-        ].filter(Boolean).join(" · "),
-        lista: [...pendHoje, ...v.atrasados].slice(0, 8),
-        atrasados: v.atrasados.length,
-        fixo: true,
-      });
+    if (cfg.geral) {
+      const g = visaoGeral(itens, agora);
+      const t = g.totais;
+      if (t.hoje || t.atrasados || t.proximos) {
+        avisos.push({
+          tipo: "resumo",
+          titulo: "Visão geral da equipe",
+          texto: [
+            plural(t.hoje, "pendente hoje", "pendentes hoje"),
+            t.atrasados ? plural(t.atrasados, "atrasado", "atrasados") : "",
+            plural(t.tecnicos, "técnico", "técnicos"),
+          ].filter(Boolean).join(" · "),
+          porTecnico: g.porTecnico.slice(0, 8),
+          atrasados: t.atrasados,
+          fixo: true,
+        });
+      }
+    } else {
+      const v = visaoDoDia(itens, agora);
+      const pendHoje = v.hoje.filter((i) => !i.finalizado);
+      if (pendHoje.length || v.atrasados.length) {
+        avisos.push({
+          tipo: "resumo",
+          titulo: "Seu dia",
+          texto: [
+            plural(pendHoje.length, "pendente", "pendentes") + " hoje",
+            v.atrasados.length ? plural(v.atrasados.length, "atrasado", "atrasados") : "",
+          ].filter(Boolean).join(" · "),
+          lista: [...pendHoje, ...v.atrasados].slice(0, 8),
+          atrasados: v.atrasados.length,
+          fixo: true,
+        });
+      }
     }
   }
 
@@ -219,6 +268,7 @@ module.exports = {
   montarItens,
   filtrarPorTecnico,
   visaoDoDia,
+  visaoGeral,
   calcularAvisos,
   quando,
 };

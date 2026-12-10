@@ -45,6 +45,17 @@ function itemHtml(i, comData) {
       <div class="des">${esc(i.descricao)}${tec}</div><div class="st">${esc(i.status)}</div></div></div>`;
 }
 
+// Quadro da equipe (visão geral do administrador): uma linha por técnico.
+function equipeHtml(porTecnico) {
+  if (!porTecnico.length) return `<div class="vazio">Nenhum registro em aberto na equipe.</div>`;
+  return `<div class="equipe"><div class="eq cab-eq"><span class="nome">Técnico</span><span>Hoje</span><span>Atras.</span><span>Próx.</span></div>` +
+    porTecnico.map((g) => `<div class="eq">
+      <span class="nome" title="${esc(g.tecnico)}">${esc(g.tecnico)}</span>
+      <span title="${g.feitosHoje} concluído(s) hoje">${g.hoje}${g.feitosHoje ? `<small>+${g.feitosHoje}✓</small>` : ""}</span>
+      <span class="${g.atrasados ? "alerta" : "zero"}">${g.atrasados}</span>
+      <span class="${g.proximos ? "" : "zero"}">${g.proximos}</span></div>`).join("") + `</div>`;
+}
+
 function agendaHtml() {
   const u = est.usuario;
   const v = est.visao || { hoje: [], atrasados: [], proximos: [] };
@@ -57,11 +68,12 @@ function agendaHtml() {
     faixa = `<div class="faixa">Seu usuário não está vinculado a um técnico (peça ao administrador em Usuários → Técnico vinculado).</div>`;
   const secao = (titulo, itens, comData, vazio, classe = "") =>
     `<div class="secao ${classe}">${titulo}</div>` + (itens.length ? itens.map((i) => itemHtml(i, comData)).join("") : `<div class="vazio">${vazio}</div>`);
-  const quem = est.escopo === "todos" ? "todos os técnicos" : u.tecnico || u.nome || u.email;
+  const geral = est.escopo === "todos" && est.geral;
+  const titulo = geral ? "📊 Visão geral da equipe" : "🔔 Agenda · " + esc(u.tecnico || u.nome || u.email);
   return `
     <div class="cartao ${animarAgenda ? "entra" : ""}" id="agenda">
       <div class="cab ${est.situacao === "erro" ? "erro" : ""}">
-        <div class="tit"><b>🔔 Agenda · ${esc(quem)}</b>
+        <div class="tit"><b>${titulo}</b>
           <small>${est.situacao === "ok" ? `<span class="vivo"></span> atualizado às ${hora(est.atualizadoEm)}` : est.situacao === "erro" ? "reconectando…" : "carregando…"}${est.demo ? " · DEMONSTRAÇÃO" : ""}</small></div>
         <button class="x" data-acao="fechar-agenda" title="Fechar">×</button>
       </div>
@@ -72,6 +84,7 @@ function agendaHtml() {
         <div><strong>${v.proximos.length}</strong><span>próximos</span></div>
       </div>
       <div class="lista" id="lista">
+        ${geral ? `<div class="secao">Por técnico</div>${equipeHtml(est.geral.porTecnico)}` : ""}
         ${secao("Hoje", v.hoje, false, "Nada agendado para hoje.")}
         ${v.atrasados.length ? secao("Atrasados", v.atrasados, true, "", "atr") : ""}
         ${secao("Próximos dias", v.proximos, true, "Nada agendado.")}
@@ -84,7 +97,9 @@ function agendaHtml() {
 function avisoHtml({ uid, a, nova }) {
   const i = a.item;
   let corpo;
-  if (a.tipo === "resumo") {
+  if (a.tipo === "resumo" && a.porTecnico) {
+    corpo = `<b>${esc(a.texto)}</b>` + equipeHtml(a.porTecnico);
+  } else if (a.tipo === "resumo") {
     const hoje = hojeChave();
     corpo = `<b>${esc(a.texto)}</b>` + (a.lista || []).map((x) => {
       const atr = x.data && x.data < hoje;
